@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-dyalog-apl",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Dyalog APL language support for CodeMirror",
   "repository": {
     "type": "git",
