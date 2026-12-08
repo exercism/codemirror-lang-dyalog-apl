@@ -1,0 +1,122 @@
+# Namespace
+
+:Namespace Leap_tests
+    ⎕PATH←'##'
+    test_leap←{1 Expect Leap 2000}
+:EndNamespace
+
+==>
+
+Program(Block(BlockOpen,Identifier,SystemName,"←",String,FunctionDefinition,"←",Dfn("{",Number,Identifier,Identifier,Number,"}"),BlockClose))
+
+# If
+
+:If x>0
+    r←1
+:ElseIf x<0
+    r←¯1
+:Else
+    r←0
+:EndIf
+
+==>
+
+Program(Block(BlockOpen,Identifier,PrimitiveFunction,Number,VariableDefinition,"←",Number,Clause(BlockMiddle,Identifier,PrimitiveFunction,Number),VariableDefinition,"←",Number,Clause(BlockMiddle),VariableDefinition,"←",Number,BlockClose))
+
+# For
+
+:For item :In items
+    total+←item
+:EndFor
+
+==>
+
+Program(Block(BlockOpen,VariableDefinition,InKeyword,Identifier,Identifier,PrimitiveFunction,"←",Identifier,BlockClose))
+
+# While and repeat
+
+:While n>0
+    n-←1
+:EndWhile
+:Repeat
+    n+←1
+:Until n=10
+
+==>
+
+Program(Block(BlockOpen,Identifier,PrimitiveFunction,Number,Identifier,PrimitiveFunction,"←",Number,BlockClose),Block(BlockOpen,Identifier,PrimitiveFunction,"←",Number,BlockClose,Identifier,PrimitiveFunction,Number))
+
+# Select
+
+:Select x
+:Case 1
+    'one'
+:CaseList 2 3
+    'few'
+:Else
+    'many'
+:EndSelect
+
+==>
+
+Program(Block(BlockOpen,Identifier,Clause(BlockMiddle,Number),String,Clause(BlockMiddle,Number,Number),String,Clause(BlockMiddle),String,BlockClose))
+
+# A structure on one line
+
+:If x ⋄ y←1 ⋄ :EndIf
+
+==>
+
+Program(Block(BlockOpen,Identifier,"⋄",VariableDefinition,"←",Number,"⋄",BlockClose))
+
+# Keywords in any case
+
+:if x
+:endif
+
+==>
+
+Program(Block(BlockOpen,Identifier,BlockClose))
+
+# Other keywords
+
+:Return
+:Access Public
+:Field Private count←0
+
+==>
+
+Program(KeywordStatement(Keyword),KeywordStatement(Keyword,Identifier),KeywordStatement(Keyword,VariableDefinition,VariableDefinition,"←",Number))
+
+# A function with a header
+
+∇ r←a Plus b;sum
+  sum←a+b
+  r←sum
+∇
+
+==>
+
+Program(TradFn("∇",VariableDefinition,"←",Identifier,Identifier,Identifier,Locals(";",Identifier),VariableDefinition,"←",Identifier,PrimitiveFunction,Identifier,VariableDefinition,"←",Identifier,"∇"))
+
+# A class
+
+:Class Counter
+    :Field Public count←0
+    ∇ Increment
+      :Access Public
+      count+←1
+    ∇
+:EndClass
+
+==>
+
+Program(Block(BlockOpen,Identifier,KeywordStatement(Keyword,VariableDefinition,VariableDefinition,"←",Number),TradFn("∇",Identifier,KeywordStatement(Keyword,Identifier),Identifier,PrimitiveFunction,"←",Number,"∇"),BlockClose))
+
+# A guard is not a keyword
+
+{⍵:If ⍵ ⋄ rest}
+
+==>
+
+Program(Dfn("{",Guard(Argument,":",Identifier,Argument),"⋄",Identifier,"}"))

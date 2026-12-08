@@ -1,0 +1,50 @@
+# Numbers
+
+42 3.14 .5 ¯7 1E6 2.5e¯3 1J2 ¯1.5E3J¯2
+
+==>
+
+Program(Number,Number,Number,Number,Number,Number,Number,Number)
+
+# Strings
+
+'hello' 'it''s' ''
+
+==>
+
+Program(String,String,String)
+
+# A string left open ends at the end of its line
+
+'open
+2
+
+==>
+
+Program(String,Number)
+
+# Zilde
+
+⍬ ⍬
+
+==>
+
+Program(Zilde,Zilde)
+
+# Comments
+
+⍝ A whole line
+1 ⍝ after code
+
+==>
+
+Program(Comment,Number,Comment)
+
+# A script's first line
+
+#!/usr/bin/env dyalogscript
+⎕←1
+
+==>
+
+Program(Shebang,Quad,"←",Number)

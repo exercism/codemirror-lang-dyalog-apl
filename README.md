@@ -2,11 +2,10 @@
 
 ![NPM Version](https://img.shields.io/npm/v/@exercism/codemirror-lang-dyalog-apl)
 
-This repo contains the CodeMirror grammar for the Dyalog APL language.
-It starts with a tiny grammar that you can adapt for your language.
+This package gives the CodeMirror 6 editor a Lezer grammar for Dyalog APL, with highlighting, indentation, folding and autocompletion.
+Exercism uses it in the in-browser editor for the Dyalog APL track.
 
-⚠️ The Exercism website uses these versions of the shared packages.
-Keep them as they are, so that the website can load this package:
+The Exercism website needs these dependency ranges, so keep them as they are in `package.json`:
 
 ```json
 "@codemirror/language": "^6.10.1",
@@ -22,80 +21,75 @@ Keep them as they are, so that the website can load this package:
 
 ## Usage
 
-```ts
+```js
 import { EditorView, basicSetup } from "codemirror";
 import { dyalogApl } from "@exercism/codemirror-lang-dyalog-apl";
 
 new EditorView({
-  doc: "// some code",
   extensions: [basicSetup, dyalogApl()],
   parent: document.body,
 });
 ```
 
+## What it does
+
+- It highlights comments, strings, numbers, primitive functions, primitive operators, system names such as `⎕IO`, the arguments `⍺` and `⍵`, the names that are assigned, calls to the functions defined in the file, and the keywords of the control structures.
+- It indents the lines inside multi-line dfns, brackets, control structures such as `:If` or `:Namespace`, and `∇` functions, and it folds the same blocks.
+- Its autocompletion offers:
+  - the glyphs. Type a backtick and then a key or a name. The keys are those of the US keyboard layout in Dyalog's own editors, so `` `i `` gives `⍳` and `` `r `` gives `⍴`. With a name, `` `iota `` and `` `rho `` give the same two glyphs. A backtick alone lists every glyph with its key and name.
+  - the system names after `⎕`, each with a short description.
+  - the keywords after a `:` that starts a statement, and snippets for `:If`, `:For`, `:While`, `:Repeat`, `:Select`, `:Trap`, `:Namespace` and `:Class`.
+  - snippets for a dfn (`dfn`), a guard (`guard`), an error guard (`errorguard`) and a `∇` function (`tradfn`).
+  - the names assigned in the file that are in scope at the cursor. Inside a dfn, it offers the names assigned above the cursor in that dfn and in the dfns around it, and every name assigned at the top level of the file.
+
+Completion is off in comments, strings and numbers.
+
+## How the grammar is built
+
+APL decides what a name is when the code runs. `Count words` is a call if `Count` holds a function, and a list of two arrays if it holds an array. The grammar therefore reads an expression as a flat list of items. It decides from the code around a name whether that name holds a function:
+
+- A name before `←` is a definition. A statement that evaluates to an array ends with an array. So if the statement ends with a dfn, a primitive or a function's name, the name before `←` holds a function and is a `FunctionDefinition`. Otherwise it is a `VariableDefinition`. `Mean←{(+/⍵)÷≢⍵}`, `Sum←+/` and `Total←Sum` all define functions.
+- If code above a reference (in the same dfn or a dfn around it) assigned a function to that name, the reference is a `FunctionName`. Every other reference is an `Identifier`. A function that is used above its definition, or that comes from another file, is therefore an `Identifier`.
+
+`src/tokens.ts` holds the tokenizer that makes these decisions, and the tracker that remembers each dfn's names.
+
+Dfns get the fullest support, because the Dyalog APL track uses them. The control structures, namespace and class scripts and `∇` functions parse, highlight, indent and fold. The names in the header of a `∇` function are plain identifiers.
+
 ## Prerequisites
 
 - [Bun](https://bun.sh/)
+
+## Setup
+
+Run `bun install` to install all dependencies.
+
+## Developing
+
+Run `bun run dev` to start a [Vite](https://vite.dev/) dev server (usually at http://localhost:5173/). It shows `index.html` with some sample APL code.
+
+The grammar is in `src/syntax.grammar` and `src/tokens.ts`, the completion is in `src/complete.ts`, and the tables of glyphs, system names and keywords are in `src/glyphs.ts`.
+
+## Building
+
+Run `bun run prepare` to build the package into `dist`.
+`bun install` also runs this script.
+
+## Testing
+
+Run `bun run test`. It builds the package and then runs the tests in `test/`.
+
+- `test/cases/*.txt` hold the grammar tests, in [Lezer's test format](https://lezer.codemirror.net/docs/guide/#running-the-grammar).
+- `test/completion.test.ts` checks what the completion offers at a given position.
+- `test/editor.test.ts` checks highlighting, indentation and folding.
 
 ## Resources
 
 - [CodeMirror](https://codemirror.net/docs/)
 - [Lezer](https://lezer.codemirror.net/docs/guide/)
-  - [Writing a Grammar](https://lezer.codemirror.net/docs/guide/#writing-a-grammar)
-  - [Examples](https://lezer.codemirror.net/examples/)
-  - [Existing grammar files](https://github.com/search?q=org%3Alezer-parser+path%3A%2F.grammar%24%2F&type=code)
-
-## Structure
-
-The source files are written in [TypeScript](https://www.typescriptlang.org/).
-The repo is laid out like this:
-
-```text
-.
-├── src
-│   ├── index.ts (the main plugin)
-│   ├── syntax.grammar (the Lezer grammar)
-│   └── syntax.grammar.d.ts (the grammar typings)
-├── test
-│   ├── cases (test cases)
-│   │   └ *.txt (test case)
-│   └── grammar.test.ts (test file)
-├── index.html (dev server file)
-├── rollup.config.js (bundling config)
-├── tsconfig.json (TypeScript config)
-└── vite.config.js (Vite dev server config)
-```
-
-## Setup
-
-Run `bun install` to install the dependencies.
-It also builds the package into `dist/`.
-
-## Building
-
-Run `bun run prepare` to build the package into `dist/`.
-
-## Developing
-
-Run `bun run dev` to start a [Vite](https://vite.dev/) dev server (usually at http://localhost:5173/).
-It renders `index.html`, which fills the `#editor` element with sample code and highlights it with the grammar in `src/syntax.grammar`.
-The page reloads whenever you change the grammar.
-
-## Testing
-
-The `test/cases` directory contains the test files.
-Run `bun run test` to build the package and run the tests.
-The tests use the built parser in `dist/`, so that grammars with external tokenizers work too.
-
-Keep each test file small, and focus it on one part of the grammar.
+- [The Dyalog APL language reference](https://docs.dyalog.com/)
 
 ## Publishing
 
-The `Publish` workflow publishes the package to npm when you push a version tag.
-To release a new version:
-
-1. Set the new `version` in `package.json` and merge that change.
-2. Tag the merge commit with `v` and the version (for example `v1.0.1`), and push the tag.
-
-The workflow checks that the tag matches the version, builds and tests the package, and then publishes it.
-It needs an `NPM_TOKEN` secret that can publish to the `@exercism` scope.
+To publish a new version, set `version` in `package.json` and commit it.
+Then push a git tag named `v` followed by that version, such as `v1.0.1` for version 1.0.1.
+The publish workflow builds and tests the package, then publishes it to npm.

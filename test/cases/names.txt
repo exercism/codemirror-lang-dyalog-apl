@@ -1,0 +1,145 @@
+# An array is assigned to a variable
+
+total←0
+names←'ada' 'bob'
+
+==>
+
+Program(VariableDefinition,"←",Number,VariableDefinition,"←",String,String)
+
+# A dfn is assigned to a function
+
+Double←{2×⍵}
+
+==>
+
+Program(FunctionDefinition,"←",Dfn("{",Number,PrimitiveFunction,Argument,"}"))
+
+# A dfn over several lines is assigned to a function
+
+Double←{
+    ⍝ ⍵ is a number
+    2×⍵
+}
+
+==>
+
+Program(FunctionDefinition,"←",Dfn("{",Comment,Number,PrimitiveFunction,Argument,"}"))
+
+# An expression that ends with a primitive is assigned to a function
+
+Sum←+/
+Mean←+/÷≢
+Sorted←(⊂∘⍋⌷⊢)
+
+==>
+
+Program(FunctionDefinition,"←",PrimitiveFunction,PrimitiveOperator,FunctionDefinition,"←",PrimitiveFunction,PrimitiveOperator,PrimitiveFunction,PrimitiveFunction,FunctionDefinition,"←",Parenthesized("(",PrimitiveFunction,PrimitiveOperator,PrimitiveFunction,PrimitiveFunction,PrimitiveFunction,")"))
+
+# A dfn that is applied gives an array
+
+four←{2×⍵}2
+
+==>
+
+Program(VariableDefinition,"←",Dfn("{",Number,PrimitiveFunction,Argument,"}"),Number)
+
+# A function's name is a call below its definition
+
+Double←{2×⍵}
+x←Double 4
+Twice←Double∘Double
+
+==>
+
+Program(FunctionDefinition,"←",Dfn("{",Number,PrimitiveFunction,Argument,"}"),VariableDefinition,"←",FunctionName,Number,FunctionDefinition,"←",FunctionName,PrimitiveOperator,FunctionName)
+
+# Other names are plain identifiers
+
+x←Unknown y
+
+==>
+
+Program(VariableDefinition,"←",Identifier,Identifier)
+
+# Several names are assigned at once
+
+a b←1 2
+(c d)←3 4
+
+==>
+
+Program(VariableDefinition,VariableDefinition,"←",Number,Number,Parenthesized("(",VariableDefinition,VariableDefinition,")"),"←",Number,Number)
+
+# A function before an assignment is a call
+
+Inc←{⍵+1}
+Inc x←3
+
+==>
+
+Program(FunctionDefinition,"←",Dfn("{",Argument,PrimitiveFunction,Number,"}"),FunctionName,VariableDefinition,"←",Number)
+
+# Assignment inside an expression
+
+0<≢n←⍳⍵:n
+
+==>
+
+Program(Guard(Number,PrimitiveFunction,PrimitiveFunction,VariableDefinition,"←",PrimitiveFunction,Argument,":",Identifier))
+
+# Modified and indexed assignment refer to an existing name
+
+x+←1
+x[2]←0
+
+==>
+
+Program(Identifier,PrimitiveFunction,"←",Number,Identifier,Index("[",Number,"]"),"←",Number)
+
+# A dfn has its own names
+
+Outer←{
+    Inner←{⍵+1}
+    Inner ⍵
+}
+Inner 1
+
+==>
+
+Program(FunctionDefinition,"←",Dfn("{",FunctionDefinition,"←",Dfn("{",Argument,PrimitiveFunction,Number,"}"),FunctionName,Argument,"}"),Identifier,Number)
+
+# A variable hides a function from an outer dfn
+
+F←{⍵}
+G←{
+    F←3
+    F+1
+}
+F 1
+
+==>
+
+Program(FunctionDefinition,"←",Dfn("{",Argument,"}"),FunctionDefinition,"←",Dfn("{",VariableDefinition,"←",Number,Identifier,PrimitiveFunction,Number,"}"),FunctionName,Number)
+
+# Members of a namespace
+
+ns.name
+#.Leap 2000
+##.Helper
+⎕SE.UCMD'x'
+ns.⎕NL 3
+
+==>
+
+Program(Identifier,".",MemberName,Root,".",MemberName,Number,Root,".",MemberName,SystemName,".",MemberName,String,Identifier,".",SystemName,Number)
+
+# System names
+
+⎕IO←0
+⎕UCS 65
+⎕←⍞
+
+==>
+
+Program(SystemName,"←",Number,SystemName,Number,Quad,"←",Quad)

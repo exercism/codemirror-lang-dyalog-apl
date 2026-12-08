@@ -1,30 +1,136 @@
-@top Program { expression* }
+@top Program { Shebang? lines<statement> }
 
-@skip { LineComment | whitespace }
+@context trackScope from "./tokens"
 
-expression {
-  literal
+@skip { space | Comment }
+
+lines<s> { separator* (s separator+)* s? }
+
+separator { newline | "⋄" }
+
+statement {
+  Guard |
+  expressionStatement |
+  Block |
+  Clause |
+  KeywordStatement |
+  TradFn
 }
 
-literal {
-  BooleanLiteral |
-  IntegerLiteral |  
-  FloatingPointLiteral
+dfnStatement { Guard | expression }
+
+Guard { expression (":" | "::") expression? }
+
+expressionStatement { expression Locals? }
+
+Locals { (";" (Identifier | FunctionName | SystemName)?)+ }
+
+Block {
+  BlockOpen (header (InKeyword expression)?)? separator
+  lines<statement>
+  BlockClose expression?
+}
+
+header { Guard | expression }
+
+Clause { BlockMiddle expression? }
+
+KeywordStatement { Keyword expressionStatement? }
+
+TradFn {
+  DelOpen expressionStatement? separator
+  lines<statement>
+  DelClose
+}
+
+expression { item+ }
+
+item {
+  Number |
+  String |
+  Zilde |
+  Identifier |
+  VariableDefinition |
+  FunctionDefinition |
+  FunctionName |
+  MemberName |
+  memberDot |
+  SystemName |
+  Quad |
+  Argument |
+  Operand |
+  Self |
+  Root |
+  PrimitiveFunction |
+  PrimitiveOperator |
+  DotOperator |
+  "←" |
+  "→" |
+  Parenthesized |
+  Dfn |
+  Index
+}
+
+Dfn { DfnOpen lines<dfnStatement> "}" }
+
+Parenthesized { "(" lines<dfnStatement> ")" }
+
+Index { "[" indexSeparator* (expression indexSeparator+)* expression? "]" }
+
+indexSeparator { ";" | separator }
+
+@external tokens nameTokens from "./tokens" {
+  Identifier,
+  VariableDefinition,
+  FunctionDefinition,
+  FunctionName,
+  MemberName,
+  memberDot[@name="."],
+  DotOperator,
+  Self,
+  DelOpen[@name="∇"],
+  DelClose[@name="∇"],
+  BlockOpen,
+  BlockMiddle,
+  BlockClose,
+  InKeyword,
+  Keyword,
+  Shebang
 }
 
 @tokens {
-  whitespace { @whitespace+ }  
-  digit { @digit }
+  space { $[ \t ]+ }
+  newline { "\r"? "\n" | "\r" }
 
-  IntegerLiteral { digit+ }
+  Comment { "⍝" ![\n\r]* }
 
-  FloatingPointLiteral { digit+ "." digit+ }
+  digits { @digit+ }
+  real { "¯"? (digits ("." digits?)? | "." digits) ($[Ee] "¯"? digits)? }
+  Number { real ($[Jj] real)? }
 
-  BooleanLiteral { "true" | "false" }
+  String { "'" (!['\n\r] | "''")* "'"? }
 
-  @precedence { FloatingPointLiteral, IntegerLiteral }
+  Zilde { "⍬" }
+  Argument { "⍺" | "⍵" }
+  Operand { "⍺⍺" | "⍵⍵" }
+  Root { "#" "#"? }
+  SystemName { "⎕" $[A-Za-z]+ }
+  Quad { "⎕" | "⍞" }
 
-  LineComment { "//" ![\n]* }
+  PrimitiveFunction {
+    $[+\-×÷*⍟⌹○!?|⌈⌊⊥⊤⊣⊢=≠≤<>≥≡≢∨∧⍲⍱↑↓⊂⊃⊆⌷⍋⍒⍳⍸∊⍷∪∩~,⍪⍴⌽⊖⍉⍎⍕]
+  }
+
+  PrimitiveOperator { $[/\\⌿⍀¨⍨⍣∘⍤⍥@⌸⌺⍠⌶&⍛] }
+
+  DfnOpen[@name="{"] { "{" }
+
+  "}" "(" ")" "[" "]"
+  "←" "→" "⋄" ";" ":" "::"
+
+  @precedence { Operand, Argument }
+  @precedence { SystemName, Quad }
+  @precedence { "::", ":" }
 }
 
 @detectDelim
