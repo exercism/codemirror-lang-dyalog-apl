@@ -1,0 +1,69 @@
+# Functions and operators
+
++/⍳10
+⌽¨words
+x∘.=y
+a+.×b
+{⍺,⍵}⌸⍵
+(≠⊆⊢)⍨
+
+==>
+
+Program(PrimitiveFunction,PrimitiveOperator,PrimitiveFunction,Number,PrimitiveFunction,PrimitiveOperator,Identifier,Identifier,PrimitiveOperator,DotOperator,PrimitiveFunction,Identifier,Identifier,PrimitiveFunction,DotOperator,PrimitiveFunction,Identifier,Dfn("{",Argument,PrimitiveFunction,Argument,"}"),PrimitiveOperator,Argument,Parenthesized("(",PrimitiveFunction,PrimitiveFunction,PrimitiveFunction,")"),PrimitiveOperator)
+
+# Arguments, operands and recursion
+
+{⍺←0 ⋄ ⍺+⍵}
+{⍺⍺ ⍵⍵ ⍵}
+{⍵≤1:1 ⋄ ⍵×∇ ⍵-1}
+{⍺⍺ ∇∇ ⍵}
+
+==>
+
+Program(Dfn("{",Argument,"←",Number,"⋄",Argument,PrimitiveFunction,Argument,"}"),Dfn("{",Operand,Operand,Argument,"}"),Dfn("{",Guard(Argument,PrimitiveFunction,Number,":",Number),"⋄",Argument,PrimitiveFunction,Self,Argument,PrimitiveFunction,Number,"}"),Dfn("{",Operand,Self,Argument,"}"))
+
+# Guards
+
+{⍵=0:'zero' ⋄ ⍵<0:'negative' ⋄ 'positive'}
+
+==>
+
+Program(Dfn("{",Guard(Argument,PrimitiveFunction,Number,":",String),"⋄",Guard(Argument,PrimitiveFunction,Number,":",String),"⋄",String,"}"))
+
+# Error guards
+
+{0::'failed' ⋄ ⍎⍵}
+
+==>
+
+Program(Dfn("{",Guard(Number,"::",String),"⋄",PrimitiveFunction,Argument,"}"))
+
+# Brackets
+
+m[1;2]
+v[⍳3]
++/[1]m
+
+==>
+
+Program(Identifier,Index("[",Number,";",Number,"]"),Identifier,Index("[",PrimitiveFunction,Number,"]"),PrimitiveFunction,PrimitiveOperator,Index("[",Number,"]"),Identifier)
+
+# Array notation
+
+(1 2 ⋄ 3 4)
+[1 2
+ 3 4]
+(name:'ada' ⋄ age:36)
+
+==>
+
+Program(Parenthesized("(",Number,Number,"⋄",Number,Number,")"),Index("[",Number,Number,Number,Number,"]"),Parenthesized("(",Guard(Identifier,":",String),"⋄",Guard(Identifier,":",Number),")"))
+
+# Branch
+
+→0
+→(x>0)/end
+
+==>
+
+Program("→",Number,"→",Parenthesized("(",Identifier,PrimitiveFunction,Number,")"),PrimitiveOperator,Identifier)
